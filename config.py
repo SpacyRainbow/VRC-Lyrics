@@ -14,6 +14,7 @@ _default_config = {
     "port": 9000,
     "chatbox_format": "{status} {name} - {artist}\n{mic} {lyrics}",
     "playback_provider": "Windows",
+    "lyric_offset_ms": 0,
     "lyric_provider": "LRCLib"
 }
 

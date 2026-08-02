@@ -29,6 +29,10 @@ def _validate_spotify_client_id(client_id):
     return True
 
 
+POLL_INTERVAL = 1.0   # how often the playback provider is queried
+TICK_INTERVAL = 0.25  # how often lyric timing is re-checked when an offset is set
+
+
 def poll_playback(playback, song_data_queue, running, handlers):
     previous_position = 0
     previous_key = None
@@ -69,7 +73,21 @@ def poll_playback(playback, song_data_queue, running, handlers):
                 previous_key = update_lyrics(playback, previous_position, previous_key, song_data_queue, handlers)
                 previous_position = playback.progress_ms
 
-        time.sleep(1)
+        # With no offset set, behave exactly as before: one provider poll per second.
+        # With an offset, keep polling the provider once per second but re-check
+        # lyric timing between polls, so sub-second offsets are actually audible.
+        if not config.get('lyric_offset_ms', 0):
+            time.sleep(POLL_INTERVAL)
+            continue
+
+        waited = 0.0
+        while running.is_set() and waited < POLL_INTERVAL:
+            time.sleep(TICK_INTERVAL)
+            waited += TICK_INTERVAL
+            playback.advance()
+            if playback.lyrics:
+                previous_key = update_lyrics(playback, previous_position, previous_key, song_data_queue, handlers)
+                previous_position = playback.progress_ms
 
 
 def handle_track_change(playback, song_data_queue, handlers):

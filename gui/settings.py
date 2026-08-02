@@ -19,6 +19,8 @@ class Settings:
         self.playback_fields_container = None
         self.client_id_field = None
         self.sp_dc_field = None
+        self.lyric_offset_slider = None
+        self.lyric_offset_label = None
 
     def build(self):
         page = self.page
@@ -165,6 +167,29 @@ class Settings:
         self.lyric_provider_dropdown.on_select = lambda e: (apply_lyric_fields(), page.update(self.lyric_fields_container, clear_icon))
         self.port_field.on_change = lambda e: (apply_chatbox_field(), self.chatbox_format_container.update())
 
+        # ───── Lyric Offset ─────
+        def offset_text(value):
+            return f"Lyric Offset: {int(value):+d} ms" if value else "Lyric Offset: 0 ms"
+
+        self.lyric_offset_label = ft.Text(value=offset_text(config.get('lyric_offset_ms', 0)), size=12)
+
+        def apply_offset(e):
+            value = int(e.control.value)
+            self.lyric_offset_label.value = offset_text(value)
+            # Applied live so the slider can be tuned against playing music.
+            config.set_config('lyric_offset_ms', value)
+            self.lyric_offset_label.update()
+
+        self.lyric_offset_slider = ft.Slider(
+            min=-2000,
+            max=2000,
+            divisions=80,  # 50 ms steps
+            value=config.get('lyric_offset_ms', 0),
+            width=CONTAINER_WIDTH,
+            label="{value} ms",
+            on_change=apply_offset,
+        )
+
         # Set initial state (no updates needed — initial render handles it)
         apply_playback_fields()
         apply_lyric_fields()
@@ -185,6 +210,10 @@ class Settings:
                     ft.Text(value="Lyric Provider", size=16, weight=ft.FontWeight.BOLD),
                     lyric_provider_stack,
                     self.lyric_fields_container,
+                    ft.Text(value="Lyric Timing", size=16, weight=ft.FontWeight.BOLD),
+                    self.lyric_offset_label,
+                    self.lyric_offset_slider,
+                    ft.Text(value="Positive = lyrics show earlier", size=11, color=Colors.GREY_500),
                     ft.Text(value="", size=16, weight=ft.FontWeight.BOLD),
                 ],
             ),
@@ -196,7 +225,8 @@ class Settings:
             'port': int(self.port_field.value),
             'playback_provider': self.playback_provider_dropdown.value,
             'lyric_provider': self.lyric_provider_dropdown.value,
-            'chatbox_format': self.chatbox_format_field.value.strip()
+            'chatbox_format': self.chatbox_format_field.value.strip(),
+            'lyric_offset_ms': int(self.lyric_offset_slider.value)
         }
 
         if config.get('chatbox_format') != settings['chatbox_format']:

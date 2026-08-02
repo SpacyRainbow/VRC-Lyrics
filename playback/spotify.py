@@ -52,6 +52,8 @@ class SpotifyPlayback(BasePlayback):
         images = data['item']['album']['images']
         self.album_cover = images[0]['url'] if images else None
 
+        self.mark_fetched()
+
         if self.lyrics_provider:
             if (self.id, self.name, self.artists) != (self._last_id, self._last_name, self._last_artists):
                 self.lyrics = self.lyrics_provider.get_lyrics(self)
