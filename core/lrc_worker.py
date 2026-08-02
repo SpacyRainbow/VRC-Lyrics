@@ -3,7 +3,7 @@ import logging
 import requests
 import config
 from lyrics import LRCLibLyrics, SpotifyLyrics, SpotifyAuthError
-from playback import SpotifyPlayback, WindowsPlayback
+from playback import SpotifyPlayback
 from .messages import LyricUpdate, SongUpdate, IsPlayingUpdate
 
 
@@ -125,6 +125,7 @@ def lrc(song_data_queue, running, handlers):
             playback = SpotifyPlayback(client_id=client_id)
 
         case "Windows":
+            from playback import WindowsPlayback
             playback = WindowsPlayback()
 
     match lyric_provider:
