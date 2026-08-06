@@ -9,3 +9,6 @@ setup.py
 gui/__pycache__/
 output.log
 .venv/
+dist/
+.venv-build/
+*.spec
