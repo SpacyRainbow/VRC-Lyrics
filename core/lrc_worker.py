@@ -143,7 +143,14 @@ def lrc(song_data_queue, running, handlers):
             playback = SpotifyPlayback(client_id=client_id)
 
         case "Windows":
-            from playback import WindowsPlayback
+            try:
+                from playback import WindowsPlayback
+            except ImportError:
+                # winsdk is Windows-only; say so plainly rather than surfacing the raw
+                # "No module named 'winsdk'" as a fatal error.
+                logging.error("Windows playback provider selected on a non-Windows system")
+                handlers.error("Windows playback is Windows-only - use Spotify instead")
+                return
             playback = WindowsPlayback()
 
     match lyric_provider:

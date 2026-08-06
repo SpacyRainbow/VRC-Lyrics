@@ -13,7 +13,9 @@ _default_config = {
     "ip": "127.0.0.1",
     "port": 9000,
     "chatbox_format": "{status} {name} - {artist}\n{mic} {lyrics}",
-    "playback_provider": "Windows",
+    # The Windows provider needs winsdk, which only exists on Windows - defaulting to it
+    # elsewhere makes a fresh install die on first launch with "No module named 'winsdk'".
+    "playback_provider": "Windows" if sys.platform == "win32" else "Spotify",
     "lyric_offset_ms": 0,
     "lyric_provider": "LRCLib"
 }
